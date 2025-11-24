@@ -1,0 +1,121 @@
+{
+  "entities": {
+    "ParkingSpace": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ParkingSpace",
+      "type": "object",
+      "description": "Represents a parking space with its current status and reservation details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the parking space."
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the parking space (e.g., 'Parking Space 1')."
+        },
+        "isOccupied": {
+          "type": "boolean",
+          "description": "True if the space is physically occupied, false otherwise."
+        },
+        "lastUpdate": {
+          "type": "string",
+          "description": "Timestamp of the last status update from the sensor.",
+          "format": "date-time"
+        },
+        "isReserved": {
+          "type": "boolean",
+          "description": "True if the space has been reserved by a user."
+        },
+        "reservedUntil": {
+          "type": "string",
+          "description": "Timestamp indicating when the reservation expires.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "isOccupied",
+        "lastUpdate"
+      ]
+    },
+    "ParkingEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ParkingEvent",
+      "type": "object",
+      "description": "Represents a parking event, such as a car entering or leaving a space. Used for historical analysis.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the parking event."
+        },
+        "parkingSpaceId": {
+          "type": "string",
+          "description": "Reference to ParkingSpace."
+        },
+        "eventTime": {
+          "type": "string",
+          "description": "Timestamp of when the event occurred.",
+          "format": "date-time"
+        },
+        "eventType": {
+          "type": "string",
+          "description": "Type of parking event (e.g., 'enter', 'exit')."
+        }
+      },
+      "required": [
+        "id",
+        "parkingSpaceId",
+        "eventTime",
+        "eventType"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/parkingSpaces/{parkingSpaceId}",
+        "definition": {
+          "entityName": "ParkingSpace",
+          "schema": {
+            "$ref": "#/backend/entities/ParkingSpace"
+          },
+          "description": "Stores the current status of each parking space.",
+          "params": [
+            {
+              "name": "parkingSpaceId",
+              "description": "Unique identifier for the parking space."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/parkingSpaces/{parkingSpaceId}/parkingEvents/{parkingEventId}",
+        "definition": {
+          "entityName": "ParkingEvent",
+          "schema": {
+            "$ref": "#/backend/entities/ParkingEvent"
+          },
+          "description": "Stores historical parking events for each parking space.",
+          "params": [
+            {
+              "name": "parkingSpaceId",
+              "description": "Unique identifier for the parent parking space."
+            },
+            {
+              "name": "parkingEventId",
+              "description": "Unique identifier for the parking event."
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

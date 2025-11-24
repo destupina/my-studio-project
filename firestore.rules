@@ -1,0 +1,44 @@
+/**
+ * @file Overview
+ * This ruleset is designed for a parking management application. It focuses on securing
+ * data related to parking spaces and parking events. The core philosophy is to allow
+ * unauthenticated access to parking space and event data for monitoring purposes.
+ *
+ * Data Structure:
+ * - /parkingSpaces/{parkingSpaceId}: Stores the current status of each parking space.
+ * - /parkingSpaces/{parkingSpaceId}/parkingEvents/{parkingEventId}: Stores historical parking events for each parking space.
+ *
+ * Key Security Decisions:
+ * - Unauthenticated access for reads (get, list) to facilitate public monitoring.
+ * - Write access is now allowed for the IoT devices to update parking status.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages access to parking space data. Allows public reads and writes.
+     * @path /parkingSpaces/{parkingSpaceId}
+     * @allow get, list: Public access for monitoring parking space status.
+     * @allow create, update: Allow IoT devices to update the status.
+     * @deny delete: Writes are not allowed.
+     */
+    match /parkingSpaces/{parkingSpaceId} {
+      allow get, list: if true;
+      allow create, update: if true; // Allow writes from the ESP8266
+      allow delete: if false;
+    }
+
+    /**
+     * @description Manages access to parking event data. Allows public reads but denies writes.
+     * @path /parkingSpaces/{parkingSpaceId}/parkingEvents/{parkingEventId}
+     * @allow get, list: Public access for monitoring parking events.
+     * @deny create, update, delete: No write access allowed for unauthenticated users.
+     * @principle Allows public reads, but strictly restricts writes.
+     */
+    match /parkingSpaces/{parkingSpaceId}/parkingEvents/{parkingEventId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+  }
+}
